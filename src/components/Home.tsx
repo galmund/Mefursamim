@@ -1,8 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { api } from "@/lib/api";
-import type { Session } from "@/lib/session";
 import { Button, ErrorText, Screen } from "@/components/ui";
 
 export default function Home({
@@ -11,21 +8,9 @@ export default function Home({
   onJoin,
 }: {
   notice: string;
-  onHost: (session: Session) => void;
+  onHost: () => void;
   onJoin: () => void;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const createRoom = async () => {
-    setBusy(true);
-    setError("");
-    const res = await api<{ code: string; hostToken: string; playerId: string; playerToken: string }>("/api/rooms", { method: "POST" });
-    setBusy(false);
-    if (!res.ok) return setError(res.error);
-    onHost({ role: "host", ...res.data });
-  };
-
   return (
     <Screen className="justify-between pt-[max(1.5rem,env(safe-area-inset-top))]">
       <div className="flex flex-1 flex-col items-center justify-center text-center">
@@ -39,9 +24,9 @@ export default function Home({
       </div>
 
       <div className="animate-rise flex flex-col gap-3" style={{ animationDelay: "120ms" }}>
-        <ErrorText>{notice || error}</ErrorText>
-        <Button onClick={createRoom} disabled={busy} className="min-h-16">
-          <span className="block leading-tight">{busy ? "Creating…" : "Create Room"}</span>
+        <ErrorText>{notice}</ErrorText>
+        <Button onClick={onHost} className="min-h-16">
+          <span className="block leading-tight">Create Room</span>
           <span className="block text-sm font-medium opacity-60">I&apos;m the host</span>
         </Button>
         <Button variant="secondary" onClick={onJoin} className="min-h-16">

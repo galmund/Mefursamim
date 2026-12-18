@@ -64,7 +64,7 @@ function randomCode() {
   return code;
 }
 
-export async function createRoom() {
+export async function createRoom(namesPerPlayer: unknown) {
   await prisma.room.deleteMany({ where: { updatedAt: { lt: new Date(Date.now() - ROOM_TTL_MS) } } });
   const hostToken = token();
   for (let attempt = 0; attempt < 20; attempt++) {
@@ -77,6 +77,7 @@ export async function createRoom() {
       data: {
         code,
         hostToken,
+        namesPerPlayer: clampCount(namesPerPlayer),
         revealList: [],
         players: { create: { id: playerId, token: playerToken, nickname: "Host", names: [] } },
       },
@@ -192,13 +193,6 @@ export async function act(rawCode: string, auth: Auth, body: Body) {
 
   if (who.kind === "host") {
     switch (body.action) {
-      case "setCount":
-        await prisma.room.updateMany({
-          where: { code, phase: "LOBBY" },
-          data: { namesPerPlayer: clampCount(body.namesPerPlayer), ...bump },
-        });
-        break;
-
       case "kick":
         await prisma.player.deleteMany({ where: { id: String(body.playerId), roomCode: code, submitted: false } });
         break;

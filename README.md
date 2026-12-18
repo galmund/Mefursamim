@@ -8,7 +8,7 @@ The setup phase of an in-person party game. Everyone submits names anonymously f
 
 ## How a round works
 
-1. **Host** taps **Create Room** and gets a 4-character code. Look-alike characters such as 0/O and 1/I/L are never used. While the lobby is open, the host sets **Names per player** (1–10, default 2) and can share an invite link (`/?room=ABCD`).
+1. **Host** taps **Create Room** and picks **Names per player** (1–10, default 2). The count is locked once the room opens, so every round uses the same number. The host gets a 4-character code (look-alike characters such as 0/O and 1/I/L are never used) and can share an invite link (`/?room=ABCD`). The host plays too by default, with their own **Your names** card in the lobby, or can tap **Skip, I'm just hosting**.
 2. **Players** tap **Join Room** and enter the code plus an optional nickname. The nickname is only shown in the host's tracker.
 3. Players fill in N names and tap **Submit Names**. Blank entries are rejected and whitespace is trimmed. Duplicates are allowed.
 4. The host sees each player live: *Joined*, *Typing…*, *Submitted ✅* or *Offline*.

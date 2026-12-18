@@ -5,10 +5,11 @@ import { DRAFT_KEY, HOST_DRAFT_KEY, loadSession, saveSession, type Session } fro
 import { ConfirmProvider } from "@/components/ConfirmSheet";
 import Home from "@/components/Home";
 import Host from "@/components/Host";
+import HostSetup from "@/components/HostSetup";
 import Join from "@/components/Join";
 import Player from "@/components/Player";
 
-type View = "home" | "join" | "host" | "player";
+type View = "home" | "setup" | "join" | "host" | "player";
 
 const initialView = (session: Session | null): View =>
   session?.role ?? (new URLSearchParams(location.search).has("room") ? "join" : "home");
@@ -45,10 +46,12 @@ export default function App() {
       <Host session={session} onExit={exit} onSession={update} />
     ) : view === "player" && session?.role === "player" ? (
       <Player session={session} onExit={exit} />
+    ) : view === "setup" ? (
+      <HostSetup onCreated={start} onBack={() => setView("home")} />
     ) : view === "join" ? (
       <Join onJoined={start} onBack={() => setView("home")} />
     ) : (
-      <Home notice={notice} onHost={start} onJoin={() => setView("join")} />
+      <Home notice={notice} onHost={() => setView("setup")} onJoin={() => setView("join")} />
     );
 
   return <ConfirmProvider>{screen}</ConfirmProvider>;

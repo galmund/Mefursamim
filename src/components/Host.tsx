@@ -82,10 +82,6 @@ function Lobby({
   const allDone = total > 0 && submitted === total;
   const joinUrl = `${location.origin}/?room=${room.code}`;
 
-  const setCount = (n: number) => {
-    haptic(4);
-    void act({ action: "setCount", namesPerPlayer: n });
-  };
 
   const copyCode = async () => {
     await navigator.clipboard?.writeText(room.code).catch(() => {});
@@ -147,19 +143,14 @@ function Lobby({
       <section className="mt-4 flex items-center justify-between rounded-[1.5rem] border border-white/[0.07] bg-white/[0.03] p-4 pl-5">
         <div>
           <p className="text-lg font-semibold tracking-[-0.01em]">Names per player</p>
-          <p className="text-sm text-white/45">How many each player writes</p>
+          <p className="text-sm text-white/45">Set when the room was created</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <StepButton label="Fewer names" onClick={() => setCount(room.namesPerPlayer - 1)} disabled={room.namesPerPlayer <= 1}>
-            −
-          </StepButton>
-          <span key={room.namesPerPlayer} className="animate-settle w-10 text-center text-3xl font-bold tabular-nums" aria-live="polite">
-            {room.namesPerPlayer}
+        <span className="flex items-center gap-2 rounded-full bg-white/[0.06] py-2 pr-4 pl-3 text-lg font-semibold tabular-nums" aria-label={`${room.namesPerPlayer} names each, locked`}>
+          <span className="text-base" aria-hidden>
+            🔒
           </span>
-          <StepButton label="More names" onClick={() => setCount(room.namesPerPlayer + 1)} disabled={room.namesPerPlayer >= 10}>
-            +
-          </StepButton>
-        </div>
+          {room.namesPerPlayer}
+        </span>
       </section>
 
       <MyNames room={room} act={act} session={session} onSession={onSession} />
@@ -206,18 +197,6 @@ function Lobby({
         {submitted === 0 && <p className="text-center text-sm text-white/40">Unlocks when someone submits</p>}
       </Dock>
     </Screen>
-  );
-}
-
-function StepButton({ label, children, ...props }: { label: string; children: ReactNode; onClick: () => void; disabled: boolean }) {
-  return (
-    <button
-      aria-label={label}
-      className="tappable size-12 rounded-full bg-white/[0.07] text-2xl font-semibold disabled:opacity-25"
-      {...props}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -374,7 +353,6 @@ function MyNames({
         </button>
       </div>
       <NameEntry
-        key={room.namesPerPlayer}
         count={room.namesPerPlayer}
         draftKey={HOST_DRAFT_KEY}
         submitLabel="Add my names"
