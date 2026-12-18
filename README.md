@@ -1,8 +1,8 @@
 # 🎭 Mefursamim
 
 The setup phase of an in-person party game. Everyone submits names anonymously from their phone, the host reads them out one at a time, then phones go away and the game is played offline.
-**Live:** https://mefursamim.vercel.app
 
+**Live:** https://mefursamim.vercel.app
 
 <br>
 
