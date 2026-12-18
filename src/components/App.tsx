@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { DRAFT_KEY, loadSession, saveSession, type Session } from "@/lib/session";
+import { DRAFT_KEY, HOST_DRAFT_KEY, loadSession, saveSession, type Session } from "@/lib/session";
 import { ConfirmProvider } from "@/components/ConfirmSheet";
 import Home from "@/components/Home";
 import Host from "@/components/Host";
@@ -25,9 +25,15 @@ export default function App() {
     setNotice("");
   }, []);
 
+  const update = useCallback((next: Session) => {
+    saveSession(next);
+    setSession(next);
+  }, []);
+
   const exit = useCallback((message = "") => {
     saveSession(null);
     sessionStorage.removeItem(DRAFT_KEY);
+    sessionStorage.removeItem(HOST_DRAFT_KEY);
     history.replaceState(null, "", location.pathname);
     setSession(null);
     setView("home");
@@ -36,7 +42,7 @@ export default function App() {
 
   const screen =
     view === "host" && session?.role === "host" ? (
-      <Host session={session} onExit={exit} />
+      <Host session={session} onExit={exit} onSession={update} />
     ) : view === "player" && session?.role === "player" ? (
       <Player session={session} onExit={exit} />
     ) : view === "join" ? (

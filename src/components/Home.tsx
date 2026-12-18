@@ -20,10 +20,10 @@ export default function Home({
   const createRoom = async () => {
     setBusy(true);
     setError("");
-    const res = await api<{ code: string; hostToken: string }>("/api/rooms", { method: "POST" });
+    const res = await api<{ code: string; hostToken: string; playerId: string; playerToken: string }>("/api/rooms", { method: "POST" });
     setBusy(false);
     if (!res.ok) return setError(res.error);
-    onHost({ role: "host", code: res.data.code, hostToken: res.data.hostToken });
+    onHost({ role: "host", ...res.data });
   };
 
   return (

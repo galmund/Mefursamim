@@ -2,12 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { codeFromUrl } from "@/lib/code";
 import type { Session } from "@/lib/session";
 import { haptic } from "@/lib/spring";
 import { BarButton, Button, Dock, ErrorText, Screen, TopBar } from "@/components/ui";
 
 export default function Join({ onJoined, onBack }: { onJoined: (session: Session) => void; onBack: () => void }) {
-  const [code, setCode] = useState(() => new URLSearchParams(location.search).get("room")?.toUpperCase() ?? "");
+  const [code, setCode] = useState(() => codeFromUrl(location.search));
   const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

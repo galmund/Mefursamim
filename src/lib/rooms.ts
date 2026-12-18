@@ -71,8 +71,17 @@ export async function createRoom() {
     const code = randomCode();
     const taken = await prisma.room.findUnique({ where: { code }, select: { code: true } });
     if (taken) continue;
-    await prisma.room.create({ data: { code, hostToken, revealList: [] } });
-    return { code, hostToken };
+    const playerId = token().slice(0, 12);
+    const playerToken = token();
+    await prisma.room.create({
+      data: {
+        code,
+        hostToken,
+        revealList: [],
+        players: { create: { id: playerId, token: playerToken, nickname: "Host", names: [] } },
+      },
+    });
+    return { code, hostToken, playerId, playerToken };
   }
   throw new RoomError(503, "Couldn't find a free room code. Try again.");
 }
