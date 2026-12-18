@@ -1,68 +1,105 @@
-# Mefursamim
+# 🎭 Mefursamim
 
-A small, mobile-first, real-time web app for the setup phase of an in-person party game. Players submit names anonymously, the host reads them out one by one, then everyone puts their phones away and plays offline.
+The setup phase of an in-person party game. Everyone submits names anonymously from their phone, the host reads them out one at a time, then phones go away and the game is played offline.
 
-**Stack:** React + Vite + Tailwind CSS v4 on the front end; Node + Express + Socket.io on the back end. Room state lives in memory, so there's no database and nothing to set up.
-
-## Run it locally
-
-Requires Node 20+.
-
-```bash
-npm install
-```
-
-```bash
-npm run dev
-```
-
-This starts two processes:
-
-- the Socket.io server on `http://localhost:3001`
-- the Vite dev server on `http://localhost:5173`, exposed on your network
-
-Open the **Network** URL Vite prints (for example `http://192.168.1.20:5173`) on every phone. All devices must be on the same Wi-Fi. Phones can't reach `localhost`, because that address means the phone itself.
-
-### Production-style run (one port)
-
-```bash
-npm run build
-```
-
-```bash
-npm start
-```
-
-The server then serves the built app and the sockets together on `http://<your-ip>:3001`. Set `PORT` to change the port.
+<br>
 
 ## How a round works
 
-1. **Host** taps **Create Room** and gets a 4-character code (no look-alike characters such as 0/O or 1/I/L). They can set **Names per player** (1–10, default 2) while the lobby is open.
-2. **Players** tap **Join Room** and enter the code plus an optional nickname. The nickname only appears in the host's tracker. A link like `/?room=ABCD` pre-fills the code.
+1. **Host** taps **Create Room** and gets a 4-character code. Look-alike characters such as 0/O and 1/I/L are never used. While the lobby is open, the host sets **Names per player** (1–10, default 2) and can share an invite link (`/?room=ABCD`).
+2. **Players** tap **Join Room** and enter the code plus an optional nickname. The nickname is only shown in the host's tracker.
 3. Players fill in N names and tap **Submit Names**. Blank entries are rejected and whitespace is trimmed. Duplicates are allowed.
 4. The host sees each player live: *Joined*, *Typing…*, *Submitted ✅* or *Offline*.
-5. **Lock & Reveal Names** shuffles every name on the server and deletes who wrote what. The host gets only the anonymous list, so no device ever sees authorship.
-6. The host shows one name at a time with a `3 / 16` counter, **Next** and **Prev** (arrow keys also work), and **Shuffle Again** while still on the first name.
+5. **Lock & Reveal Names** shuffles every name on the server and wipes who wrote what. The host's phone only ever receives the anonymous list.
+6. The host shows one name at a time, big, with a `3 / 16` counter, **Next** and **Prev**, and **Shuffle Again** while still on the first name. Arrow keys work on a laptop.
 7. After the last name: *All names revealed! Put your phones away and start the game.* **Play Again (New Round)** clears the names and keeps everyone in the room.
 
-## Edge cases handled
+**Refresh-safe:** the room, role and player identity are kept in `sessionStorage`, so a refresh, a locked screen or a dropped connection resumes where you were. Half-typed names survive too. Wrong room codes get a clear error. Late joiners during a reveal are told to wait for the next round. Rooms are cleared after 24 hours without activity.
 
-- **Refresh or lost connection:** the room, role and player identity are kept in `sessionStorage`, and Socket.io reconnects on its own. Host and players rejoin where they were, and a player's half-typed names are restored.
-- **Invalid room code:** you get a clear error message on the Join screen.
-- **Late joiners during a reveal:** they're told to wait for the next round.
-- **Removing someone:** the host can remove a player who hasn't submitted (for example a duplicate from a second tab).
-- **Partial reveal:** if not everyone has submitted, the host is asked to confirm before revealing.
-- Rooms with no activity for 6 hours are cleared from memory.
+<br>
 
-## Project layout
+## Stack
+
+The same as `Termly`, `gymApp` and `japanTrip`:
+
+| Piece | Choice |
+| ----- | ------ |
+| App | **Next.js 16 (App Router) + React 19 + TypeScript** |
+| Styling | **Tailwind CSS v4** |
+| Database | **Neon Serverless Postgres** (free tier) |
+| ORM | **Prisma 7** with `@prisma/adapter-pg` |
+| Hosting | **Vercel Hobby** (free), region `fra1` next to Neon's Frankfurt |
+
+**Why polling instead of WebSockets:** Vercel runs the API as short-lived functions, so it can't keep a socket server open. Room state lives in Postgres instead. The host's screen checks for changes every second and players' screens every 1.5 seconds, and both pause while the screen is hidden. For a lobby of a few to a few dozen phones, this feels instant and costs nothing.
+
+<br>
+
+## Deploy it for free
+
+1. **GitHub:** push this repo to `github.com/galmund/Mefursamim`.
+2. **[Neon](https://console.neon.tech):** create a project called `mefursamim` in region **AWS Europe Central 1 (Frankfurt)**. Under **Connect**, copy the **pooled** connection string (host contains `-pooler`) and the **direct** one (toggle "Connection pooling" off). In both, change `sslmode=require` to `sslmode=verify-full`.
+3. **Create the tables once**, from this folder:
+
+   ```bash
+   cp .env.example .env
+   # paste the two Neon strings into DATABASE_URL and DIRECT_URL
+   npm install
+   npm run db:deploy
+   ```
+
+4. **[Vercel](https://vercel.com/new):** import `galmund/Mefursamim`. Before you click **Deploy**, add these environment variables:
+
+   | Variable | Value |
+   | -------- | ----- |
+   | `DATABASE_URL` | Neon pooled string |
+   | `DIRECT_URL` | Neon direct string |
+
+5. Open `https://<your-project>.vercel.app` on any phone. On iPhone, Safari → **Share → Add to Home Screen** makes it feel like an app.
+
+Every push to `main` redeploys automatically.
+
+**Later schema changes:** edit `prisma/schema.prisma`, run `npx prisma migrate dev --name what_changed`, commit the migration, then run `npm run db:deploy` against production.
+
+<br>
+
+## Run it locally (optional)
+
+```bash
+docker run -d --name mefursamim-db -p 5435:5432 -e POSTGRES_USER=mef -e POSTGRES_PASSWORD=mef -e POSTGRES_DB=mefursamim postgres:17-alpine
+```
+
+```bash
+cp .env.example .env
+# DATABASE_URL="postgresql://mef:mef@localhost:5435/mefursamim"
+# DIRECT_URL="postgresql://mef:mef@localhost:5435/mefursamim"
+npm install
+npm run db:deploy
+npm run dev -- --hostname 0.0.0.0
+```
+
+Open http://localhost:3000. To try it with phones on the same Wi-Fi, use `http://<your-computer's-IP>:3000`.
+
+| Script | Does |
+| ------ | ---- |
+| `npm run dev` | Dev server |
+| `npm run build` / `start` | Production build / serve |
+| `npm run lint` / `typecheck` | ESLint / TypeScript |
+| `npm run db:deploy` | Apply migrations |
+| `npm run db:migrate` | Create + apply a migration (dev) |
+| `npm run db:studio` | Browse the data |
+
+<br>
+
+## How it's built
 
 ```
-server/index.js        Express + Socket.io server, all room logic
-src/App.jsx            Top-level view switching and session restore
-src/screens/Home.jsx   Landing: Create Room / Join Room
-src/screens/Join.jsx   Room code and nickname form
-src/screens/Host.jsx   Lobby, reveal presentation, end screen
-src/screens/Player.jsx Name form and waiting screens
-src/socket.js          Socket client plus helpers
-src/ui.jsx             Shared UI pieces
+prisma/schema.prisma          Room (code, settings, phase, shuffled list) → Player (nickname, names, status)
+src/lib/rooms.ts              All game rules: create, join, submit, reveal, next/prev, new round
+src/app/api/rooms/…           Two route handlers: POST /api/rooms, GET|POST /api/rooms/[code]
+src/lib/useRoom.ts            Polling hook (pauses when the tab is hidden, ignores stale responses)
+src/components/               Home, Join, Host (lobby, reveal, end), Player (names, waiting)
 ```
+
+- Identity is a random token per host and per player, sent in request headers and never in the URL.
+- Names are kept per player only until the reveal. Then they're shuffled into the room and deleted from the players.
+- Next/Prev send the index the host is looking at, so a double tap can't skip a name.

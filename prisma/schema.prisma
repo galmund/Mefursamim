@@ -1,0 +1,45 @@
+// Mefursamim — anonymous name collection for an in-person party game.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Phase {
+  LOBBY
+  REVEAL
+  DONE
+}
+
+model Room {
+  code           String   @id
+  hostToken      String
+  namesPerPlayer Int      @default(2)
+  phase          Phase    @default(LOBBY)
+  revealList     String[]
+  revealIndex    Int      @default(0)
+  version        Int      @default(0)
+  hostSeenAt     DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  players        Player[]
+}
+
+model Player {
+  id        String   @id
+  token     String
+  roomCode  String
+  room      Room     @relation(fields: [roomCode], references: [code], onDelete: Cascade)
+  nickname  String
+  names     String[]
+  submitted Boolean  @default(false)
+  typing    Boolean  @default(false)
+  seenAt    DateTime @default(now())
+  joinedAt  DateTime @default(now())
+
+  @@index([roomCode])
+}

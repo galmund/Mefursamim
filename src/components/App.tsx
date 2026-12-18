@@ -1,0 +1,40 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { DRAFT_KEY, loadSession, saveSession, type Session } from "@/lib/session";
+import Home from "@/components/Home";
+import Host from "@/components/Host";
+import Join from "@/components/Join";
+import Player from "@/components/Player";
+
+type View = "home" | "join" | "host" | "player";
+
+const initialView = (session: Session | null): View =>
+  session?.role ?? (new URLSearchParams(location.search).has("room") ? "join" : "home");
+
+export default function App() {
+  const [session, setSession] = useState(loadSession);
+  const [view, setView] = useState<View>(() => initialView(session));
+  const [notice, setNotice] = useState("");
+
+  const start = useCallback((next: Session) => {
+    saveSession(next);
+    setSession(next);
+    setView(next.role);
+    setNotice("");
+  }, []);
+
+  const exit = useCallback((message = "") => {
+    saveSession(null);
+    sessionStorage.removeItem(DRAFT_KEY);
+    history.replaceState(null, "", location.pathname);
+    setSession(null);
+    setView("home");
+    setNotice(message);
+  }, []);
+
+  if (view === "host" && session?.role === "host") return <Host session={session} onExit={exit} />;
+  if (view === "player" && session?.role === "player") return <Player session={session} onExit={exit} />;
+  if (view === "join") return <Join onJoined={start} onBack={() => setView("home")} />;
+  return <Home notice={notice} onHost={start} onJoin={() => setView("join")} />;
+}
