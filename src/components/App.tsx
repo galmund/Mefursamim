@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { DRAFT_KEY, loadSession, saveSession, type Session } from "@/lib/session";
+import { ConfirmProvider } from "@/components/ConfirmSheet";
 import Home from "@/components/Home";
 import Host from "@/components/Host";
 import Join from "@/components/Join";
@@ -33,8 +34,16 @@ export default function App() {
     setNotice(message);
   }, []);
 
-  if (view === "host" && session?.role === "host") return <Host session={session} onExit={exit} />;
-  if (view === "player" && session?.role === "player") return <Player session={session} onExit={exit} />;
-  if (view === "join") return <Join onJoined={start} onBack={() => setView("home")} />;
-  return <Home notice={notice} onHost={start} onJoin={() => setView("join")} />;
+  const screen =
+    view === "host" && session?.role === "host" ? (
+      <Host session={session} onExit={exit} />
+    ) : view === "player" && session?.role === "player" ? (
+      <Player session={session} onExit={exit} />
+    ) : view === "join" ? (
+      <Join onJoined={start} onBack={() => setView("home")} />
+    ) : (
+      <Home notice={notice} onHost={start} onJoin={() => setView("join")} />
+    );
+
+  return <ConfirmProvider>{screen}</ConfirmProvider>;
 }
